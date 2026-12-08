@@ -73,7 +73,7 @@
     } catch(e) { status('IDIB conectado · modo botón'); }
   }
   function connectEmbed() {
-    // The public client key was taken from the existing published ECOTECH page.
+    // Public D-ID embed configuration provided for ECOTECH-IA.
     // It is intended only for the allowed origin, not as a private API credential.
     if(!['https://ideakreativa.net','https://alexcomcorp.github.io'].includes(location.origin)) {
       status('Modo local');
@@ -83,7 +83,7 @@
     status('Cargando IDIB…');
     const script=document.createElement('script');
     script.type='module';script.src='https://agent.d-id.com/v2/index.js';
-    Object.assign(script.dataset,{mode:'full',targetId:'agent-container',clientKey:'ck_iRFKbuDW8h66UBrozVA4C',agentId:'v2_agt_BTCbyt7Y',name:'did-agent',monitor:'true',lightMode:'false',orientation:innerWidth<800?'vertical':'horizontal',openMode:'expanded'});
+    Object.assign(script.dataset,{mode:'fabio',clientKey:'ck_ioH1X3riUgG30xQGxKNTl',agentId:'v2_agt_NY_GWFpx',name:'did-agent',monitor:'true',lightMode:'false',orientation:'horizontal',position:'right',openMode:'expanded'});
     const fail=()=>{ if(!api){status('Avatar no disponible',true);$('agent-hint')&&($('agent-hint').textContent='No se pudo conectar con D-ID. Continúa con las insignias mediante el botón.');} };
     script.addEventListener('error',fail);
     document.body.append(script);
@@ -92,7 +92,7 @@
       if (++tries>120) { clearInterval(timer); fail(); return; }
       if (!window.DID_AGENTS_API?.events?.on) return;
       clearInterval(timer); api=window.DID_AGENTS_API;
-      $('placeholder')?.remove();
+      $('agent-hint').textContent='Abre el asistente IDIB en el panel flotante a la derecha para iniciar una conversación.';
       status('Inicia la llamada');
       api.events.on('connection',({state})=>{
         connected=String(state).toLowerCase()==='connected';

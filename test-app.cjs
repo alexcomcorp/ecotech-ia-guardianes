@@ -7,7 +7,7 @@ el('confirm').disabled=true;el('award').hidden=true;el('count').textContent='0';
 let handler,connection,interval,speechCount=0;
 const API={events:{on(n,f){if(n==='connection')connection=f}},functions:{registerClientTool(n,f){assert.equal(n,'entregar_insignia');handler=f},speak(){speechCount++;return Promise.resolve()}}};
 const context={document:{getElementById:el,querySelectorAll(){return kinds},createElement:()=>el('script'),body:{append(){}}},location:{origin:'https://ideakreativa.net'},innerWidth:1000,window:{DID_AGENTS_API:API},setInterval(f){interval=f;return 1},clearInterval(){},console};
-vm.runInNewContext(fs.readFileSync('app.js','utf8'),context);interval();connection({state:'Connected'});
+vm.runInNewContext(fs.readFileSync('app.js','utf8'),context);assert.equal(el('script').dataset.mode,'fabio');assert.equal(el('script').dataset.agentId,'v2_agt_NY_GWFpx');assert.equal(el('script').dataset.position,'right');assert.equal(el('script').dataset.orientation,'horizontal');assert.equal(el('script').dataset.openMode,'expanded');interval();connection({state:'Connected'});
 (async()=>{
   el('confirm').click();assert.equal(el('count').textContent,'0');
   assert.equal(JSON.parse(await handler({tipo:'papel',confirmado:false})).entregada,false);
