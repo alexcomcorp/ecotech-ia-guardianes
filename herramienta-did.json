@@ -1,17 +1,46 @@
 {
   "name": "entregar_insignia",
-  "description": "Entrega una insignia simbólica Guardianes del Planeta únicamente si el estudiante confirma explícitamente que YA depositó un residuo. Primero identifica si es papel, plástico u orgánico. No invocar si solo desea reciclar, responde negativamente o su confirmación es ambigua. No afirmar que se verificó físicamente el depósito. No solicitar datos personales. Solo felicitar si el resultado entregada es true.",
+  "description": "Gestiona cada misión de reciclaje independiente. Al detectar una nueva solicitud de residuo (incluso del mismo tipo), invoca accion=iniciar inmediatamente, antes de clasificar. Guarda exclusivamente el operacion_id devuelto. Una vez identificado el tipo, llama accion=clasificar con ese ID y tipo; no otorga insignia. Solo tras la confirmación explícita de que YA depositó el residuo recién clasificado, llama accion=confirmar con el mismo ID, tipo y confirmado=true. Nunca inventes o reutilices identificadores ni confirmaciones anteriores. No repitas una emisión. Felicita solo si entregada=true. No verificación física ni datos personales.",
   "provider": "ECOTECH-IA",
   "schema": {
     "parameters": {
       "type": "object",
       "properties": {
-        "tipo": { "type": "string", "enum": ["papel", "plastico", "organico"] },
-        "confirmado": { "type": "boolean", "description": "true exclusivamente si el estudiante confirmó que ya depositó el residuo" }
+        "accion": {
+          "type": "string",
+          "enum": [
+            "iniciar",
+            "clasificar",
+            "confirmar"
+          ],
+          "description": "Iniciar nueva solicitud, clasificar el residuo actual o confirmar depósito explícito."
+        },
+        "operacion_id": {
+          "type": "string",
+          "description": "Identificador EXACTO devuelto por iniciar. Obligatorio para clasificar y confirmar. Omitir al iniciar."
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "papel",
+            "plastico",
+            "organico"
+          ],
+          "description": "Tipo conocido del residuo. Obligatorio para clasificar y confirmar."
+        },
+        "confirmado": {
+          "type": "boolean",
+          "description": "true exclusivamente en confirmar después de que el estudiante confirme explícitamente el depósito de este residuo; false en iniciar y clasificar."
+        }
       },
-      "required": ["tipo", "confirmado"],
+      "required": [
+        "accion",
+        "confirmado"
+      ],
       "additionalProperties": false
     }
   },
-  "config": { "type": "client" }
+  "config": {
+    "type": "client"
+  }
 }
