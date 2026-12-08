@@ -10,7 +10,7 @@ Abre `index.html` en Chrome o Edge. El modo local permite seleccionar el tipo de
 
 Sube los archivos `index.html`, `styles.css`, `app.js` e `insignia.svg` a una carpeta nueva `ecotech/guardianes/` en tu hosting. Prueba https://ideakreativa.net/ecotech/guardianes/ y añade ese enlace a la navegación del sitio original si lo deseas. No sobrescribas el sitio actual.
 
-Abre el asistente flotante a la derecha e inicia una llamada con IDIB y concede permiso al micrófono si quieres conversar por voz. Si el avatar está conectado, pulsar «Sí, ya deposité mi residuo» muestra la insignia y solicita al avatar que pronuncie la felicitación. El reconocimiento visual funciona aunque falle el audio.
+Inicia una llamada con IDIB desde el panel integrado en la página y concede permiso al micrófono si quieres conversar por voz. Si el avatar está conectado, pulsar «Sí, ya deposité mi residuo» muestra la insignia y solicita al avatar que pronuncie la felicitación. El reconocimiento visual funciona aunque falle el audio.
 
 ## 3. Activación automática desde la conversación de IDIB
 
