@@ -1,0 +1,17 @@
+{
+  "name": "entregar_insignia",
+  "description": "Entrega una insignia simbólica Guardianes del Planeta únicamente si el estudiante confirma explícitamente que YA depositó un residuo. Primero identifica si es papel, plástico u orgánico. No invocar si solo desea reciclar, responde negativamente o su confirmación es ambigua. No afirmar que se verificó físicamente el depósito. No solicitar datos personales. Solo felicitar si el resultado entregada es true.",
+  "provider": "ECOTECH-IA",
+  "schema": {
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "tipo": { "type": "string", "enum": ["papel", "plastico", "organico"] },
+        "confirmado": { "type": "boolean", "description": "true exclusivamente si el estudiante confirmó que ya depositó el residuo" }
+      },
+      "required": ["tipo", "confirmado"],
+      "additionalProperties": false
+    }
+  },
+  "config": { "type": "client" }
+}
