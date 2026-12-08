@@ -38,3 +38,7 @@ Documentación oficial: https://docs.d-id.com/docs/client-tools y https://docs.d
 ## Publicación alternativa en GitHub Pages
 
 En GitHub Pages, la dirección prevista es `https://alexcomcorp.github.io/ecotech-ia-guardianes/`. Autoriza el origen exacto `https://alexcomcorp.github.io` en D-ID (no `https://github.com`). Habilita Pages desde la rama `main`, carpeta raíz, cuando el repositorio y el plan lo permitan. La configuración de la herramienta `entregar_insignia` sigue siendo necesaria para otorgar la insignia mediante la conversación.
+
+## 5. Modo pantalla gigante
+
+Pulsa **Pantalla completa** en el encabezado de IDIB. La estación ocupa toda la pantalla, con el avatar a la izquierda y las insignias y la misión a la derecha. La insignia se amplía automáticamente al desbloquearse. Puedes salir con el mismo botón o con Esc. Si el navegador no admite la pantalla completa nativa, se utiliza una vista ampliada dentro de la ventana. No se reinicia el avatar ni la misión al cambiar de vista. En teléfonos en orientación vertical los paneles se apilan; para verlos juntos, gira el dispositivo a horizontal.

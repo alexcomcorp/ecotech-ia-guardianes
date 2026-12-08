@@ -59,6 +59,49 @@
   $('confirm').addEventListener('click',()=>award(selected,'button'));
   $('reset').addEventListener('click',reset);
 
+  // Expand the whole station so the live avatar and badge remain together.
+  // The D-ID container never moves or reloads, preserving an ongoing call.
+  const station=$('station'), expand=$('expand-station');
+  let expandedFallback=false, switching=false;
+  function updateExpanded() {
+    const active=document.fullscreenElement===station || expandedFallback;
+    station.classList.toggle('is-expanded',active);
+    station.classList.toggle('is-overlay',expandedFallback);
+    document.documentElement.classList.toggle('station-overlay-open',expandedFallback);
+    expand.setAttribute('aria-pressed',String(active));
+    $('expand-label').textContent=active?'Salir de pantalla completa':'Pantalla completa';
+  }
+  async function toggleExpanded() {
+    if(switching)return;
+    switching=true;
+    try {
+      if(expandedFallback) {
+        expandedFallback=false;
+      } else if(document.fullscreenElement===station) {
+        await document.exitFullscreen();
+      } else {
+        try {
+          if(typeof station.requestFullscreen!=='function')throw new Error('Fullscreen no disponible');
+          await station.requestFullscreen();
+        } catch {
+          expandedFallback=true;
+        }
+      }
+    } finally {
+      switching=false;
+      updateExpanded();
+    }
+  }
+  expand.addEventListener('click',toggleExpanded);
+  document.addEventListener('fullscreenchange',updateExpanded);
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && expandedFallback) {
+      expandedFallback=false;
+      updateExpanded();
+      expand.focus();
+    }
+  });
+
   function status(message,error=false) {
     $('agent-status').textContent=message;
     $('agent-status').dataset.state=error?'error':'normal';

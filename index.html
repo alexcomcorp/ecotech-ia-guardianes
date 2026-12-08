@@ -11,9 +11,9 @@
   <header class="top"><a class="brand" href="https://ideakreativa.net/ecotech/" aria-label="Ir a ECOTECH-IA"><span class="brand-icon">✳</span> ECOTECH<span class="accent">-IA</span></a><span class="tag">DON BOSCO · LA TOLA</span><a href="https://ideakreativa.net/ecotech/" class="back">Volver al proyecto ↗</a></header>
   <main>
     <section class="intro"><div class="eyebrow"><span></span> RECICLAJE ESCOLAR · RECONOCIMIENTO DIGITAL</div><h1>Recicla hoy.<br><em>Conviértete en guardián.</em></h1><p>Conversa con IDIB, clasifica tus residuos y recibe tu insignia <strong>Guardianes del Planeta</strong>.</p></section>
-    <section class="workspace" aria-label="Estación de reciclaje">
+    <section class="workspace" id="station" aria-label="Estación de reciclaje">
       <article class="panel avatar-panel">
-        <div class="panel-head"><div><div class="eyebrow">TU GUÍA DE RECICLAJE</div><h2>Conversa con IDIB</h2></div><span class="status" id="agent-status" aria-live="polite">Modo local</span></div>
+        <div class="panel-head"><div><div class="eyebrow">TU GUÍA DE RECICLAJE</div><h2>Conversa con IDIB</h2></div><div class="avatar-controls"><span class="status" id="agent-status" aria-live="polite">Modo local</span><button class="expand-button" id="expand-station" type="button" aria-controls="station" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/></svg><span id="expand-label">Pantalla completa</span></button></div></div>
         <div id="agent-container" class="agent-holder"><div class="placeholder" id="placeholder"><div class="avatar-mark">✳</div><strong>IDIB</strong><p>Asistente ECOTECH-IA</p><span id="agent-hint">La entrega de insignias funciona incluso sin conexión con el avatar.</span></div></div>
         <p class="panel-foot">Inicia la conversación en el panel de IDIB y pregunta dónde depositar tu residuo. Al terminar, confirma por voz o utiliza el botón de confirmación.</p>
       </article>
@@ -21,6 +21,7 @@
         <div class="panel-head"><div><div class="eyebrow">TU MISIÓN ECOLÓGICA</div><h2>Gana tu insignia</h2></div><span class="step-count" id="step-count">01 / 03</span></div>
         <ol class="steps" aria-label="Progreso"><li class="active" id="step-1">Clasifica</li><li id="step-2">Deposita</li><li id="step-3">Celebra</li></ol>
         <div id="mission">
+          <div class="badge-preview"><img src="insignia.svg" alt="" width="76" height="76"><div><strong>Guardianes del Planeta</strong><span>Insignia por desbloquear</span></div></div>
           <p class="instruction">¿Qué residuo vas a depositar?</p>
           <div class="categories" role="group" aria-label="Tipo de residuo">
             <button class="category paper" data-kind="papel" aria-pressed="false"><span class="category-icon">▤</span><span><strong>Papel</strong><small>Hojas y cartón limpios</small></span><span class="radio-dot"></span></button>

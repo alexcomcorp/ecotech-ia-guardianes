@@ -1,12 +1,14 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const elements={};
-function el(id){return elements[id]??=( {id,dataset:{},listeners:{},hidden:false,disabled:false,attrs:{},textContent:'',addEventListener(n,f){this.listeners[n]=f},setAttribute(k,v){this.attrs[k]=v},focus(){},remove(){},click(){if(!this.disabled)this.listeners.click?.()} } )}
+function el(id){return elements[id]??=( {id,dataset:{},listeners:{},hidden:false,disabled:false,attrs:{},textContent:'',classList:{values:new Set(),toggle(k,v){v?this.values.add(k):this.values.delete(k)},contains(k){return this.values.has(k)}},addEventListener(n,f){this.listeners[n]=f},setAttribute(k,v){this.attrs[k]=v},focus(){},remove(){},click(){if(!this.disabled)return this.listeners.click?.()} } )}
 const kinds=['papel','plastico','organico'].map(k=>{const e=el(k);e.dataset.kind=k;return e});
 const ids=['step-count','step-1','step-2','step-3','message','confirm','count','award-message','mission','award','reset','agent-status','agent-hint','placeholder'];ids.forEach(el);
 el('confirm').disabled=true;el('award').hidden=true;el('count').textContent='0';
 let handler,connection,interval,speechCount=0;
 const API={events:{on(n,f){if(n==='connection')connection=f}},functions:{registerClientTool(n,f){assert.equal(n,'entregar_insignia');handler=f},speak(){speechCount++;return Promise.resolve()}}};
-const context={document:{getElementById:el,querySelectorAll(){return kinds},createElement:()=>el('script'),body:{append(){}}},location:{origin:'https://ideakreativa.net'},innerWidth:1000,window:{DID_AGENTS_API:API},setInterval(f){interval=f;return 1},clearInterval(){},console};
+const document={getElementById:el,querySelectorAll(){return kinds},createElement:()=>el('script'),body:{append(){}},documentElement:el('html'),fullscreenElement:null,listeners:{},addEventListener(n,f){this.listeners[n]=f},async exitFullscreen(){this.fullscreenElement=null;this.listeners.fullscreenchange?.()}};
+el('station').requestFullscreen=async()=>{document.fullscreenElement=el('station');document.listeners.fullscreenchange?.()};
+const context={document,location:{origin:'https://ideakreativa.net'},innerWidth:1000,window:{DID_AGENTS_API:API},setInterval(f){interval=f;return 1},clearInterval(){},console};
 vm.runInNewContext(fs.readFileSync('app.js','utf8'),context);assert.equal(el('script').dataset.mode,'full');assert.equal(el('script').dataset.targetId,'agent-container');assert.equal(el('script').dataset.agentId,'v2_agt_NY_GWFpx');assert.equal(el('script').dataset.position,undefined);assert.equal(el('script').dataset.orientation,'horizontal');assert.equal(el('script').dataset.openMode,'expanded');interval();connection({state:'Connected'});
 (async()=>{
   el('confirm').click();assert.equal(el('count').textContent,'0');
@@ -20,5 +22,26 @@ vm.runInNewContext(fs.readFileSync('app.js','utf8'),context);assert.equal(el('sc
   assert.equal(JSON.parse(await handler({tipo:'organico',confirmado:true})).entregada,true);
   assert.equal(el('count').textContent,'2');assert.equal(el('step-count').textContent,'03 / 03');
   assert.equal(speechCount,1);
+  await el('expand-station').click();
+  assert.equal(document.fullscreenElement,el('station'));
+  assert.equal(el('expand-station').attrs['aria-pressed'],'true');
+  assert.equal(el('station').classList.contains('is-expanded'),true);
+  assert.equal(el('award').hidden,false);
+  assert.equal(el('count').textContent,'2');
+  await document.exitFullscreen();
+  assert.equal(el('station').classList.contains('is-expanded'),false);
+  assert.equal(el('expand-station').attrs['aria-pressed'],'false');
+  el('station').requestFullscreen=async()=>{throw new Error('Fullscreen blocked')};
+  await el('expand-station').click();
+  assert.equal(el('station').classList.contains('is-overlay'),true);
+  assert.equal(el('html').classList.contains('station-overlay-open'),true);
+  document.listeners.keydown({key:'Escape'});
+  assert.equal(el('station').classList.contains('is-overlay'),false);
+  assert.equal(el('html').classList.contains('station-overlay-open'),false);
+  await el('expand-station').click();
+  await el('expand-station').click();
+  assert.equal(el('station').classList.contains('is-expanded'),false);
+  assert.equal(el('award').hidden,false);
   console.log('OK: valid, negative, invalid, mismatch, manual voice, duplicate, reset, automatic tool');
+  console.log('OK: native fullscreen, browser exit, fallback, Escape, button exit and preserved badge');
 })().catch(e=>{console.error(e);process.exitCode=1});
