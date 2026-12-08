@@ -3,61 +3,113 @@
   const kinds = Object.freeze({papel:'papel y cartón', plastico:'plástico', organico:'residuos orgánicos'});
   const $ = id => document.getElementById(id);
   const buttons = [...document.querySelectorAll('[data-kind]')];
-  let selected = null, awarded = false, count = 0, connected = false, api = null;
+  let mission = null, connected = false, api = null;
   const speech = '¡Felicitaciones! Has recibido la insignia Guardianes del Planeta. Gracias por cuidar nuestro hogar común.';
+  const historyKey = 'ecotech-ia.guardianes.historial-sesion.v1';
   function validKind(kind) { return Object.prototype.hasOwnProperty.call(kinds, kind); }
+  function readHistory() {
+    try {
+      const raw = JSON.parse(window.sessionStorage.getItem(historyKey) || '[]');
+      if (!Array.isArray(raw)) return [];
+      const seen = new Set();
+      return raw.filter(entry => {
+        if (!entry || typeof entry.id !== 'string' || !validKind(entry.tipo) || seen.has(entry.id)) return false;
+        seen.add(entry.id); return true;
+      });
+    } catch { return []; }
+  }
+  const history = readHistory();
+  function renderCount() { $('count').textContent = String(history.length); }
+  function saveHistory() {
+    try { window.sessionStorage.setItem(historyKey, JSON.stringify(history)); } catch { /* count stays in memory */ }
+    renderCount();
+  }
+  function newId() {
+    return window.crypto?.randomUUID?.() || `m-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
   function setStep(n) {
     $('step-count').textContent = `0${n} / 03`;
     for(let i=1;i<=3;i++) $('step-'+i).className = i===n?'active':i<n?'done':'';
   }
-  function select(kind) {
-    if (!validKind(kind) || awarded) return false;
-    selected=kind;
+  function begin() {
+    mission = {id:newId(), tipo:null, state:'clasificando'};
+    // Reset only the active mission. Award history and the counter are independent.
+    $('award').hidden = true;
+    $('award-message').textContent = '';
+    $('mission').hidden = false;
+    $('confirm').disabled = true;
+    buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
+    $('message').textContent = 'Selecciona el tipo de residuo o pídele ayuda a IDIB. La insignia está bloqueada hasta confirmar el depósito.';
+    setStep(1);
+    return mission.id;
+  }
+  function classify(id, kind) {
+    if (!mission || mission.id !== id || mission.state !== 'clasificando' || !validKind(kind)) return false;
+    mission.tipo = kind;
+    mission.state = 'pendiente_deposito';
     buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
-    $('message').textContent=`Deposita ${kinds[kind]} en el compartimento correspondiente. Cuando termines, confirma el depósito.`;
-    $('confirm').disabled=false;
+    $('message').textContent = `Deposita ${kinds[kind]} en el compartimento correspondiente. Cuando termines, confirma el depósito.`;
+    $('confirm').disabled = false;
     setStep(2);
     return true;
   }
-  function award(kind, source) {
-    if (awarded || !validKind(kind)) return false;
-    if (selected && selected!==kind) return false;
-    if (!select(kind)) return false;
-    awarded=true; count++;
-    $('count').textContent=String(count);
-    $('award-message').textContent=`Has confirmado el depósito de ${kinds[kind]}. Gracias por hacer del reciclaje un hábito.`;
-    $('mission').hidden=true;
-    $('award').hidden=false;
+  function award(id, kind, confirmed, source) {
+    if (confirmed!==true || !mission || mission.id!==id || mission.state!=='pendiente_deposito' ||
+        mission.tipo!==kind || !validKind(kind) || history.some(entry=>entry.id===id)) return false;
+    // Mark synchronously before triggering any speech or browser operation.
+    mission.state = 'emitida';
+    $('confirm').disabled = true;
+    history.push({id, tipo:kind, fecha:new Date().toISOString()});
+    saveHistory();
+    $('award-message').textContent = `Has confirmado el depósito de ${kinds[kind]}. Gracias por hacer del reciclaje un hábito.`;
+    $('mission').hidden = true;
+    $('award').hidden = false;
     setStep(3);
-    // For an agent tool call, the agent itself speaks after reading the result.
-    // For the on-screen button, request a spoken celebration if connected.
     if (source==='button' && connected && api?.functions?.speak) {
-      Promise.resolve().then(()=>api.functions.speak({type:'text',input:speech})).catch(()=>{
-        $('agent-status').textContent='Insignia entregada · voz no disponible';
+      Promise.resolve().then(()=>{
+        // Don't start an obsolete celebration if the next mission already began.
+        if (mission?.id===id && mission.state==='emitida') return api.functions.speak({type:'text',input:speech});
+      }).catch(()=>{
+        if (mission?.id===id) status('Insignia entregada · voz no disponible');
       });
     }
     return true;
   }
-  function reset() {
-    selected=null; awarded=false;
-    $('award').hidden=true; $('mission').hidden=false;
-    buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
-    $('message').textContent='Selecciona el tipo de residuo o pídele ayuda a IDIB.';
-    $('confirm').disabled=true;
-    setStep(1); buttons[0].focus();
-  }
   async function toolHandler(args) {
-    if (args?.confirmado!==true || !validKind(args?.tipo)) {
-      return JSON.stringify({entregada:false,mensaje:'Solicita una confirmación explícita y el tipo de residuo.'});
+    const result = (data) => JSON.stringify(data);
+    const fail = mensaje => result({entregada:false,ok:false,mensaje});
+    if (args?.accion==='iniciar') {
+      if (args.confirmado===true) return fail('Iniciar una misión no confirma el depósito.');
+      const id=begin();
+      return result({ok:true,entregada:false,operacion_id:id,estado:'clasificando',mensaje:'Nueva misión iniciada. Clasifica el residuo y usa este identificador.'});
     }
-    if (awarded) return JSON.stringify({entregada:false,mensaje:'Esta misión ya tiene una insignia. Pulsa Nueva misión para iniciar otra.'});
-    if (selected && selected!==args.tipo) return JSON.stringify({entregada:false,mensaje:'El tipo de residuo no coincide con la selección de pantalla. Aclara cuál es el correcto antes de entregar.'});
-    const success=award(args.tipo,'agent');
-    return JSON.stringify({entregada:success,mensaje:success?speech:'No se pudo entregar la insignia.'});
+    if (!mission || typeof args?.operacion_id!=='string' || args.operacion_id!==mission.id) {
+      return fail('No hay una misión válida para esta solicitud o el identificador está desactualizado. No se otorgó ninguna insignia. Inicia una misión al recibir un nuevo residuo.');
+    }
+    if (args.accion==='clasificar') {
+      if (args.confirmado===true) return fail('Clasificar no confirma el depósito.');
+      if (!classify(args.operacion_id,args.tipo)) return fail('La clasificación no es válida para esta misión. Si es otro residuo, inicia una nueva misión.');
+      return result({ok:true,entregada:false,operacion_id:mission.id,estado:'pendiente_deposito',mensaje:'Residuo clasificado. Pide que lo deposite y espera una confirmación explícita nueva.'});
+    }
+    if (args.accion!=='confirmar' || args.confirmado!==true || !validKind(args.tipo)) return fail('Solo se entrega tras una confirmación explícita y una clasificación válida.');
+    if (mission.state==='emitida') return fail('Esta operación ya tiene una insignia. No se permite duplicarla.');
+    if (mission.state!=='pendiente_deposito' || mission.tipo!==args.tipo) return fail('El residuo no coincide con la clasificación activa o aún no está clasificado.');
+    const success=award(args.operacion_id,args.tipo,args.confirmado,'agent');
+    return result({ok:success,entregada:success,operacion_id:mission.id,estado:mission.state,mensaje:success?speech:'No se pudo entregar la insignia.'});
   }
-  buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.kind)));
-  $('confirm').addEventListener('click',()=>award(selected,'button'));
+  // Choosing another category (even the same one) creates a fresh operation.
+  buttons.forEach(b=>b.addEventListener('click',()=>{
+    const id=begin();
+    classify(id,b.dataset.kind);
+  }));
+  $('confirm').addEventListener('click',()=>{
+    if (mission) award(mission.id,mission.tipo,true,'button');
+  });
+  function reset() { begin(); buttons[0].focus(); }
   $('reset').addEventListener('click',reset);
+  $('start-new').addEventListener('click',reset);
+  renderCount();
+  begin();
 
   // Expand the whole station so the live avatar and badge remain together.
   // The D-ID container never moves or reloads, preserving an ongoing call.
@@ -138,7 +190,10 @@
       $('placeholder')?.remove();
       status('Inicia la llamada');
       api.events.on('connection',({state})=>{
-        connected=String(state).toLowerCase()==='connected';
+        const next=String(state).toLowerCase()==='connected';
+        if (next===connected) return;
+        connected=next;
+        begin();
         if(connected) registerTool(); else status('Inicia la llamada');
       });
       api.events.on('error',()=>{status('Revisa la conexión de IDIB',true);});
