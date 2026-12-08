@@ -1,0 +1,105 @@
+(() => {
+  'use strict';
+  const kinds = Object.freeze({papel:'papel y cartón', plastico:'plástico', organico:'residuos orgánicos'});
+  const $ = id => document.getElementById(id);
+  const buttons = [...document.querySelectorAll('[data-kind]')];
+  let selected = null, awarded = false, count = 0, connected = false, api = null;
+  const speech = '¡Felicitaciones! Has recibido la insignia Guardianes del Planeta. Gracias por cuidar nuestro hogar común.';
+  function validKind(kind) { return Object.prototype.hasOwnProperty.call(kinds, kind); }
+  function setStep(n) {
+    $('step-count').textContent = `0${n} / 03`;
+    for(let i=1;i<=3;i++) $('step-'+i).className = i===n?'active':i<n?'done':'';
+  }
+  function select(kind) {
+    if (!validKind(kind) || awarded) return false;
+    selected=kind;
+    buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.kind===kind)));
+    $('message').textContent=`Deposita ${kinds[kind]} en el compartimento correspondiente. Cuando termines, confirma el depósito.`;
+    $('confirm').disabled=false;
+    setStep(2);
+    return true;
+  }
+  function award(kind, source) {
+    if (awarded || !validKind(kind)) return false;
+    if (selected && selected!==kind) return false;
+    if (!select(kind)) return false;
+    awarded=true; count++;
+    $('count').textContent=String(count);
+    $('award-message').textContent=`Has confirmado el depósito de ${kinds[kind]}. Gracias por hacer del reciclaje un hábito.`;
+    $('mission').hidden=true;
+    $('award').hidden=false;
+    setStep(3);
+    // For an agent tool call, the agent itself speaks after reading the result.
+    // For the on-screen button, request a spoken celebration if connected.
+    if (source==='button' && connected && api?.functions?.speak) {
+      Promise.resolve().then(()=>api.functions.speak({type:'text',input:speech})).catch(()=>{
+        $('agent-status').textContent='Insignia entregada · voz no disponible';
+      });
+    }
+    return true;
+  }
+  function reset() {
+    selected=null; awarded=false;
+    $('award').hidden=true; $('mission').hidden=false;
+    buttons.forEach(b=>b.setAttribute('aria-pressed','false'));
+    $('message').textContent='Selecciona el tipo de residuo o pídele ayuda a IDIB.';
+    $('confirm').disabled=true;
+    setStep(1); buttons[0].focus();
+  }
+  async function toolHandler(args) {
+    if (args?.confirmado!==true || !validKind(args?.tipo)) {
+      return JSON.stringify({entregada:false,mensaje:'Solicita una confirmación explícita y el tipo de residuo.'});
+    }
+    if (awarded) return JSON.stringify({entregada:false,mensaje:'Esta misión ya tiene una insignia. Pulsa Nueva misión para iniciar otra.'});
+    if (selected && selected!==args.tipo) return JSON.stringify({entregada:false,mensaje:'El tipo de residuo no coincide con la selección de pantalla. Aclara cuál es el correcto antes de entregar.'});
+    const success=award(args.tipo,'agent');
+    return JSON.stringify({entregada:success,mensaje:success?speech:'No se pudo entregar la insignia.'});
+  }
+  buttons.forEach(b=>b.addEventListener('click',()=>select(b.dataset.kind)));
+  $('confirm').addEventListener('click',()=>award(selected,'button'));
+  $('reset').addEventListener('click',reset);
+
+  function status(message,error=false) {
+    $('agent-status').textContent=message;
+    $('agent-status').dataset.state=error?'error':'normal';
+  }
+  function registerTool() {
+    try {
+      if (typeof api?.functions?.registerClientTool!=='function') {
+        status('IDIB conectado · modo botón'); return;
+      }
+      api.functions.registerClientTool('entregar_insignia',toolHandler);
+      status('IDIB conectado');
+    } catch(e) { status('IDIB conectado · modo botón'); }
+  }
+  function connectEmbed() {
+    // The public client key was taken from the existing published ECOTECH page.
+    // It is intended only for the allowed origin, not as a private API credential.
+    if(location.origin!=='https://ideakreativa.net') {
+      status('Modo local');
+      $('agent-hint').textContent='Publica en ideakreativa.net o configura un dominio autorizado en D-ID para activar el avatar. Puedes probar las insignias ahora.';
+      return;
+    }
+    status('Cargando IDIB…');
+    const script=document.createElement('script');
+    script.type='module';script.src='https://agent.d-id.com/v2/index.js';
+    Object.assign(script.dataset,{mode:'full',targetId:'agent-container',clientKey:'ck_iRFKbuDW8h66UBrozVA4C',agentId:'v2_agt_BTCbyt7Y',name:'did-agent',monitor:'true',lightMode:'false',orientation:innerWidth<800?'vertical':'horizontal',openMode:'expanded'});
+    const fail=()=>{ if(!api){status('Avatar no disponible',true);$('agent-hint')&&($('agent-hint').textContent='No se pudo conectar con D-ID. Continúa con las insignias mediante el botón.');} };
+    script.addEventListener('error',fail);
+    document.body.append(script);
+    let tries=0;
+    const timer=setInterval(()=>{
+      if (++tries>120) { clearInterval(timer); fail(); return; }
+      if (!window.DID_AGENTS_API?.events?.on) return;
+      clearInterval(timer); api=window.DID_AGENTS_API;
+      $('placeholder')?.remove();
+      status('Inicia la llamada');
+      api.events.on('connection',({state})=>{
+        connected=String(state).toLowerCase()==='connected';
+        if(connected) registerTool(); else status('Inicia la llamada');
+      });
+      api.events.on('error',()=>{status('Revisa la conexión de IDIB',true);});
+    },250);
+  }
+  connectEmbed();
+})();
