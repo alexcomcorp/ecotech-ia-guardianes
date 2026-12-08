@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102943">
+  <title>ECOTECH-IA | Guardianes del Planeta</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top"><a class="brand" href="https://ideakreativa.net/ecotech/" aria-label="Ir a ECOTECH-IA"><span class="brand-icon">✳</span> ECOTECH<span class="accent">-IA</span></a><span class="tag">DON BOSCO · LA TOLA</span><a href="https://ideakreativa.net/ecotech/" class="back">Volver al proyecto ↗</a></header>
+  <main>
+    <section class="intro"><div class="eyebrow"><span></span> RECICLAJE ESCOLAR · RECONOCIMIENTO DIGITAL</div><h1>Recicla hoy.<br><em>Conviértete en guardián.</em></h1><p>Conversa con IDIB, clasifica tus residuos y recibe tu insignia <strong>Guardianes del Planeta</strong>.</p></section>
+    <section class="workspace" aria-label="Estación de reciclaje">
+      <article class="panel avatar-panel">
+        <div class="panel-head"><div><div class="eyebrow">TU GUÍA DE RECICLAJE</div><h2>Conversa con IDIB</h2></div><span class="status" id="agent-status" aria-live="polite">Modo local</span></div>
+        <div id="agent-container" class="agent-holder"><div class="placeholder" id="placeholder"><div class="avatar-mark">✳</div><strong>IDIB</strong><p>Asistente ECOTECH-IA</p><span id="agent-hint">La entrega de insignias funciona incluso sin conexión con el avatar.</span></div></div>
+        <p class="panel-foot">Inicia la llamada y pregunta a IDIB dónde depositar tu residuo. Al terminar, confirma por voz o utiliza el botón de la derecha.</p>
+      </article>
+      <article class="panel action-panel">
+        <div class="panel-head"><div><div class="eyebrow">TU MISIÓN ECOLÓGICA</div><h2>Gana tu insignia</h2></div><span class="step-count" id="step-count">01 / 03</span></div>
+        <ol class="steps" aria-label="Progreso"><li class="active" id="step-1">Clasifica</li><li id="step-2">Deposita</li><li id="step-3">Celebra</li></ol>
+        <div id="mission">
+          <p class="instruction">¿Qué residuo vas a depositar?</p>
+          <div class="categories" role="group" aria-label="Tipo de residuo">
+            <button class="category paper" data-kind="papel" aria-pressed="false"><span class="category-icon">▤</span><span><strong>Papel</strong><small>Hojas y cartón limpios</small></span><span class="radio-dot"></span></button>
+            <button class="category plastic" data-kind="plastico" aria-pressed="false"><span class="category-icon">♻</span><span><strong>Plástico</strong><small>Botellas y envases vacíos</small></span><span class="radio-dot"></span></button>
+            <button class="category organic" data-kind="organico" aria-pressed="false"><span class="category-icon">❧</span><span><strong>Orgánico</strong><small>Cáscaras y restos de frutas</small></span><span class="radio-dot"></span></button>
+          </div>
+          <p id="message" class="guidance" aria-live="polite">Selecciona el tipo de residuo o pídele ayuda a IDIB.</p>
+          <button class="primary" id="confirm" disabled>✓ Sí, ya deposité mi residuo</button>
+          <p class="fine">Confirma solo cuando hayas depositado el residuo. Esta acción es voluntaria y se basa en la honestidad.</p>
+        </div>
+        <div id="award" class="award" hidden aria-live="polite">
+          <img src="insignia.svg" alt="Insignia dorada y verde Guardianes del Planeta, ECOTECH-IA" width="210" height="210">
+          <span class="unlocked">✓ INSIGNIA DESBLOQUEADA</span><h2>¡Eres un guardián<br>del planeta!</h2><p id="award-message"></p><div class="actions"><a class="primary download" href="insignia.svg" download="Guardianes-del-Planeta.svg">↓ Descargar insignia</a><button class="secondary" id="reset">Nueva misión ↗</button></div>
+        </div>
+      </article>
+    </section>
+    <section class="impact"><div><div class="eyebrow">CADA ACCIÓN CUENTA</div><h2>Pequeñas acciones,<br>grandes cambios.</h2></div><div class="metric"><strong id="count">0</strong><span>reconocimientos en esta sesión</span></div><div class="impact-copy">Reciclar no es una competencia por premios. Es una oportunidad para aprender y cuidar nuestro hogar común.</div></section>
+    <p class="notice">Reconocimiento simbólico sin valor económico. El prototipo no verifica físicamente el depósito. No se solicitan nombres ni datos personales para entregar la insignia.</p>
+  </main><footer>ECOTECH-IA · Innovación, sostenibilidad y educación ambiental.</footer>
+  <script src="app.js"></script>
+</body>
+</html>
