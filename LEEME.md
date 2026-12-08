@@ -4,7 +4,7 @@ Aplicación complementaria para el sitio https://ideakreativa.net/ecotech/. No r
 
 ## 1. Prueba local
 
-Abre `index.html` en Chrome o Edge. El modo local permite seleccionar el tipo de residuo, confirmar, desbloquear y descargar la insignia, iniciar una nueva misión. La conexión real a D-ID solo se intenta en https://ideakreativa.net, para no usar la clave cliente fuera de su dominio conocido. No es una clave API privada.
+Abre `index.html` en Chrome o Edge. El modo local permite seleccionar el tipo de residuo, confirmar, desbloquear y descargar la insignia, iniciar una nueva misión. La conexión real a D-ID solo se intenta en https://ideakreativa.net o https://alexcomcorp.github.io, los orígenes previstos. Cada origen debe estar autorizado en D-ID. No es una clave API privada.
 
 ## 2. Publicación
 
@@ -33,3 +33,8 @@ Documentación oficial: https://docs.d-id.com/docs/client-tools y https://docs.d
 - La app no solicita identificación de estudiantes ni almacena datos personales; la conversación con IDIB se procesa según las condiciones y configuración de D-ID. Revisa la política institucional antes de habilitar micrófono para estudiantes.
 - La herramienta automática necesita acceso de administrador a D-ID, conexión y un plan/modelo compatible; sin eso se conserva el botón de confirmación.
 - No hay pagos ni premios económicos.
+
+
+## Publicación alternativa en GitHub Pages
+
+En GitHub Pages, la dirección prevista es `https://alexcomcorp.github.io/ecotech-ia-guardianes/`. Autoriza el origen exacto `https://alexcomcorp.github.io` en D-ID (no `https://github.com`). Habilita Pages desde la rama `main`, carpeta raíz, cuando el repositorio y el plan lo permitan. La configuración de la herramienta `entregar_insignia` sigue siendo necesaria para otorgar la insignia mediante la conversación.
