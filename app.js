@@ -89,7 +89,7 @@
     if (args.accion==='clasificar') {
       if (args.confirmado===true) return fail('Clasificar no confirma el depósito.');
       if (!classify(args.operacion_id,args.tipo)) return fail('La clasificación no es válida para esta misión. Si es otro residuo, inicia una nueva misión.');
-      return result({ok:true,entregada:false,operacion_id:mission.id,estado:'pendiente_deposito',mensaje:'Residuo clasificado, sin insignia. Explica su importancia, orienta el botón, pregunta sobre el tema o dudas y ESPERA respuesta; después ofrece el video y ESPERA respuesta o finalización. Solo entonces pregunta por el depósito. Un sí al video no confirma depósito. Si ya lo confirmó explícitamente, no repitas la pregunta.'});
+      return result({ok:true,entregada:false,operacion_id:mission.id,estado:'pendiente_deposito',mensaje:'Residuo clasificado, sin insignia. Explica su importancia y pregunta sobre el tema o dudas; ESPERA respuesta y responde. Luego ofrece el video y ESPERA decisión o finalización. NO indiques el botón ni pidas depósito antes del video. Después indica el botón físico correcto y pregunta si ya depositó el residuo; ESPERA confirmación explícita del depósito actual. Un sí a educación o video NO confirma depósito.'});
     }
     if (args.accion!=='confirmar' || args.confirmado!==true || !validKind(args.tipo)) return fail('Solo se entrega tras una confirmación explícita y una clasificación válida.');
     if (mission.state==='emitida') return fail('Esta operación ya tiene una insignia. No se permite duplicarla.');
