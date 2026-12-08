@@ -75,9 +75,9 @@
   function connectEmbed() {
     // The public client key was taken from the existing published ECOTECH page.
     // It is intended only for the allowed origin, not as a private API credential.
-    if(location.origin!=='https://ideakreativa.net') {
+    if(!['https://ideakreativa.net','https://alexcomcorp.github.io'].includes(location.origin)) {
       status('Modo local');
-      $('agent-hint').textContent='Publica en ideakreativa.net o configura un dominio autorizado en D-ID para activar el avatar. Puedes probar las insignias ahora.';
+      $('agent-hint').textContent='Publica en ideakreativa.net o en alexcomcorp.github.io y autoriza ese origen en D-ID para activar el avatar. Puedes probar las insignias ahora.';
       return;
     }
     status('Cargando IDIB…');
